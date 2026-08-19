@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Auth ---------------------------------------------------------------
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String?
+  createdAt    DateTime @default(now())
+}
+
+// --- Football data (provider-sourced) ---------------------------------
+
+model Team {
+  id             String   @id @default(cuid())
+  provider       String // e.g. "api_football" — kept generic so a second provider doesn't require a migration
+  providerTeamId String
+  name           String
+  shortName      String?
+  country        String?
+  logoUrl        String?
+  createdAt      DateTime @default(now())
+
+  homeMatches Match[] @relation("HomeTeam")
+  awayMatches Match[] @relation("AwayTeam")
+
+  @@unique([provider, providerTeamId])
+}
+
+model Player {
+  id               String   @id @default(cuid())
+  provider         String
+  providerPlayerId String
+  fullName         String
+  displayName      String
+  nationality      String?
+  position         String?
+  imageUrl         String?
+  createdAt        DateTime @default(now())
+
+  seasonStats PlayerSeasonStat[]
+
+  @@unique([provider, providerPlayerId])
+}
+
+model PlayerSeasonStat {
+  id               String   @id @default(cuid())
+  playerId         String
+  player           Player   @relation(fields: [playerId], references: [id])
+  season           String
+  goals            Int      @default(0)
+  assists          Int      @default(0)
+  chancesCreated   Int      @default(0)
+  dribblesComplete Int      @default(0)
+  minutesPlayed    Int      @default(0)
+  updatedAt        DateTime @updatedAt
+
+  @@unique([playerId, season])
+}
+
+// --- Matches + AI Match Intelligence -----------------------------------
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  FINISHED
+}
+
+model Match {
+  id               String      @id @default(cuid())
+  provider         String
+  providerFixtureId String
+  competition      String
+  isCompetitive    Boolean     @default(true) // false = friendly / reduced-stakes
+  status           MatchStatus @default(SCHEDULED)
+  kickoff          DateTime
+  homeTeamId       String
+  awayTeamId       String
+  homeTeam         Team        @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam         Team        @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  homeScore        Int?
+  awayScore        Int?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  stats  MatchStatistic[]
+  events MatchEvent[]
+  insight MatchInsight?
+
+  @@unique([provider, providerFixtureId])
+}
+
+model MatchStatistic {
+  id           String @id @default(cuid())
+  matchId      String
+  match        Match  @relation(fields: [matchId], references: [id])
+  teamId       String
+  possession   Int?
+  shotsTotal   Int?
+  shotsOnGoal  Int?
+  corners      Int?
+  fouls        Int?
+  yellowCards  Int?
+  redCards     Int?
+  passAccuracy Int?
+  xg           Float?
+
+  @@unique([matchId, teamId])
+}
+
+model MatchEvent {
+  id         String   @id @default(cuid())
+  matchId    String
+  match      Match    @relation(fields: [matchId], references: [id])
+  teamId     String
+  playerName String? // name as reported by the provider — not FK'd to Player yet; see README
+  minute     Int
+  extraTime  Int?
+  type       String // goal | own_goal | substitution | yellow_card | red_card
+  detail     String? // extra context, e.g. "penalty", "mass substitutions"
+}
+
+// The AI Explainer's output — structured, not free text, and every field
+// here is meant to be traceable back to something in MatchStatistic /
+// MatchEvent. See MatchIntelligenceService for the grounding rule this
+// schema exists to support.
+model MatchInsight {
+  id                String   @id @default(cuid())
+  matchId           String   @unique
+  match             Match    @relation(fields: [matchId], references: [id])
+  simpleSummary     String
+  whyItHappened     String[] // short bullet facts, each traceable to stats/events
+  keyMoment         String?  // null if no single event clearly stands out
+  bestPlayerId      String?
+  bestPlayerReason  String?
+  resultMeaning     String? // only populated when the match has real context (title race, relegation, rivalry)
+  confidence        String // "Basic" | "Medium" | "High" — see ConfidenceScorer
+  dataCompleteness  Json // which fields were actually available when this was generated, for auditability
+  generatedByModel  String
+  generatedAt       DateTime @default(now())
+}
+
+// --- Player comparisons --------------------------------------------------
+
+model PlayerComparison {
+  id            String   @id @default(cuid())
+  playerAId     String
+  playerBId     String
+  context       String
+  finalVerdict  String
+  createdAt     DateTime @default(now())
+
+  @@unique([playerAId, playerBId, context])
+}
