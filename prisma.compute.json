@@ -1,0 +1,25 @@
+{
+  "apps": {
+    "footyiq-api": {
+      "name": "footyiq-api",
+      "root": "apps/api",
+      "framework": "nestjs",
+      "httpPort": 3000,
+      "build": {
+        "command": "npm run build",
+        "outputDirectory": "dist"
+      }
+    },
+    "footyiq-mobile": {
+      "name": "footyiq-mobile",
+      "root": "apps/mobile",
+      "framework": "bun",
+      "entry": "index.ts",
+      "httpPort": 3000,
+      "build": {
+        "command": null,
+        "outputDirectory": "."
+      }
+    }
+  }
+}
