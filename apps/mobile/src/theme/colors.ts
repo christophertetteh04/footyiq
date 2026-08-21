@@ -1,31 +1,36 @@
-// FootyIQ theme — "floodlit pitch" direction, approved after two mockup rounds.
-// Keep edits here small and deliberate: this palette was iterated on with the
-// person, don't casually redrift it back toward a generic dark+neon-green look.
+// FootyIQ theme — premium dark sports-tech direction for the AI analyst feed.
 
 export const colors = {
-  bg: "#0B120F",
-  bgOuter: "#050705",
-  card: "#131C18",
-  cardBorder: "#232F28",
+  bg: "#070B14",
+  bgOuter: "#0B1020",
+  card: "#111827",
+  cardElevated: "#172033",
+  cardBorder: "#1E293B",
 
-  amber: "#D9A24B", // primary accent — "floodlight glow"
-  amberSoft: "rgba(217,162,75,0.10)",
-  amberBorder: "rgba(217,162,75,0.35)",
+  green: "#19E58C",
+  greenAlt: "#00D084",
+  greenSoft: "rgba(25,229,140,0.12)",
+  greenBorder: "rgba(25,229,140,0.34)",
 
-  slate: "#6C8CA6", // secondary accent — used for Player B in Compare, secondary tags
-  slateSoft: "rgba(108,140,166,0.10)",
-  slateBorder: "rgba(108,140,166,0.35)",
+  amber: "#FACC15",
+  amberSoft: "rgba(250,204,21,0.12)",
+  amberBorder: "rgba(250,204,21,0.38)",
 
-  text: "#F2EDE3",
-  muted: "#8B978F",
-  mutedDim: "#4A5750",
+  slate: "#CBD5E1",
+  slateSoft: "rgba(203,213,225,0.10)",
+  slateBorder: "rgba(203,213,225,0.26)",
 
-  danger: "#C97066",
-  chipBg: "rgba(34,48,41,0.4)",
+  text: "#F8FAFC",
+  muted: "#CBD5E1",
+  mutedDim: "#64748B",
+
+  danger: "#EF4444",
+  chipBg: "rgba(30,41,59,0.74)",
 };
 
 export const radius = {
-  card: 18,
+  card: 8,
+  control: 8,
   pill: 999,
   avatar: 999,
 };

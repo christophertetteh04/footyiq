@@ -1,7 +1,7 @@
-import { Injectable } from "@nestjs/common";
-import { MatchContext } from "./types";
+import { Injectable } from '@nestjs/common';
+import { MatchContext } from './types';
 
-export type ConfidenceLevel = "Basic" | "Medium" | "High";
+export type ConfidenceLevel = 'Basic' | 'Medium' | 'High';
 
 @Injectable()
 export class ConfidenceScorer {
@@ -12,10 +12,11 @@ export class ConfidenceScorer {
    * model happened to phrase things this run.
    */
   score(context: MatchContext): ConfidenceLevel {
-    const { hasStatistics, hasEvents, hasPlayerRatings } = context.dataAvailability;
+    const { hasStatistics, hasEvents, hasPlayerRatings } =
+      context.dataAvailability;
 
-    if (hasStatistics && hasEvents && hasPlayerRatings) return "High";
-    if (hasStatistics || hasEvents) return "Medium";
-    return "Basic";
+    if (hasStatistics && hasEvents && hasPlayerRatings) return 'High';
+    if (hasStatistics || hasEvents) return 'Medium';
+    return 'Basic';
   }
 }

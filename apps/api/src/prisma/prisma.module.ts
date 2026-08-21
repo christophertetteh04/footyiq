@@ -1,5 +1,5 @@
-import { Global, Module } from "@nestjs/common";
-import { PrismaService } from "./prisma.service";
+import { Global, Module } from '@nestjs/common';
+import { PrismaService } from './prisma.service';
 
 // @Global so every feature module can inject PrismaService without
 // re-importing PrismaModule everywhere — matches the "one shared DB

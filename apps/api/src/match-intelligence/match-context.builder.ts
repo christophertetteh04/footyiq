@@ -1,6 +1,6 @@
-import { Injectable } from "@nestjs/common";
-import { Match, MatchStatistic, MatchEvent, Team } from "@prisma/client";
-import { MatchContext, MatchContextEvent } from "./types";
+import { Injectable } from '@nestjs/common';
+import { Match, MatchStatistic, MatchEvent, Team } from '@prisma/client';
+import { MatchContext, MatchContextEvent } from './types';
 
 type MatchWithRelations = Match & {
   homeTeam: Team;
@@ -9,12 +9,12 @@ type MatchWithRelations = Match & {
   events: MatchEvent[];
 };
 
-const EVENT_TYPE_MAP: Record<string, MatchContextEvent["type"] | null> = {
-  goal: "goal",
-  own_goal: "own_goal",
-  substitution: "substitution",
-  yellow_card: "yellow_card",
-  red_card: "red_card",
+const EVENT_TYPE_MAP: Record<string, MatchContextEvent['type'] | null> = {
+  goal: 'goal',
+  own_goal: 'own_goal',
+  substitution: 'substitution',
+  yellow_card: 'yellow_card',
+  red_card: 'red_card',
 };
 
 @Injectable()
@@ -37,7 +37,7 @@ export class MatchContextBuilder {
         if (!type) return null; // unrecognized event types are dropped, not guessed at
         return {
           minute: e.minute,
-          team: (e.teamId === match.homeTeamId ? "home" : "away") as "home" | "away",
+          team: e.teamId === match.homeTeamId ? 'home' : 'away',
           type,
           player: e.playerName ?? null,
         };

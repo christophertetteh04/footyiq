@@ -3,13 +3,19 @@
     "name": "footyiq-mobile",
     "slug": "footyiq-mobile",
     "version": "1.0.0",
+    "scheme": "footyiq",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.christetteh.footyiq",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.christetteh.footyiq",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -21,8 +27,15 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "plugins": [
+      "expo-dev-client"
+    ],
     "extra": {
-      "apiBaseUrl": "http://localhost:3000"
-    }
+      "apiBaseUrl": "http://localhost:3000",
+      "eas": {
+        "projectId": "8aef7387-bd0d-4f5f-b1b7-c44966e91a06"
+      }
+    },
+    "owner": "chris_tetteh"
   }
 }

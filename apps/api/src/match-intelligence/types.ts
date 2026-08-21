@@ -33,8 +33,8 @@ export interface TeamStats {
 
 export interface MatchContextEvent {
   minute: number;
-  team: "home" | "away";
-  type: "goal" | "own_goal" | "substitution" | "yellow_card" | "red_card";
+  team: 'home' | 'away';
+  type: 'goal' | 'own_goal' | 'substitution' | 'yellow_card' | 'red_card';
   player: string | null;
 }
 

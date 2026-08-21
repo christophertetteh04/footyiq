@@ -5,7 +5,13 @@ import { fonts } from "../theme/typography";
 import { Chip } from "./Chip";
 import { MatchInsight } from "../types";
 
-export function MatchCard({ m, onOpen }: { m: MatchInsight; onOpen: (id: string) => void }) {
+export function MatchCard({
+  m,
+  onOpen,
+}: {
+  m: MatchInsight;
+  onOpen: (id: string) => void;
+}) {
   return (
     <View style={styles.card}>
       <Chip>{m.competition}</Chip>
@@ -20,11 +26,19 @@ export function MatchCard({ m, onOpen }: { m: MatchInsight; onOpen: (id: string)
   );
 }
 
-export function InsightPreview({ m, onOpen }: { m: MatchInsight; onOpen: (id: string) => void }) {
+export function InsightPreview({
+  m,
+  onOpen,
+}: {
+  m: MatchInsight;
+  onOpen: (id: string) => void;
+}) {
   const [homeScore, awayScore] = m.score.split("-").map(Number);
   const winner = awayScore > homeScore ? m.away : m.home;
   return (
-    <View style={[styles.card, { minWidth: undefined, marginBottom: spacing.md }]}>
+    <View
+      style={[styles.card, { minWidth: undefined, marginBottom: spacing.md }]}
+    >
       <View style={{ flexDirection: "row", gap: 6, marginBottom: 8 }}>
         <Chip tone="amber">AI Insight</Chip>
         <Chip>{m.isCompetitive ? "Competitive" : "Friendly"}</Chip>
@@ -49,19 +63,49 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     minWidth: 220,
   },
-  teams: { fontFamily: fonts.body, fontSize: 13, color: colors.text, marginTop: 10 },
+  teams: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.text,
+    marginTop: 10,
+  },
   vs: { color: colors.muted },
-  score: { fontFamily: fonts.scoreboard, fontSize: 34, color: colors.amber, marginTop: 4, marginBottom: 12 },
+  score: {
+    fontFamily: fonts.scoreboard,
+    fontSize: 34,
+    color: colors.amber,
+    marginTop: 4,
+    marginBottom: 12,
+  },
   button: {
     backgroundColor: colors.amberSoft,
     borderColor: colors.amberBorder,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: radius.control,
     paddingVertical: 8,
     alignItems: "center",
   },
-  buttonText: { fontFamily: fonts.bodySemibold, fontSize: 12, color: colors.amber },
-  insightTitle: { fontFamily: fonts.bodySemibold, fontSize: 15, color: colors.text, marginBottom: 6 },
-  insightBody: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, lineHeight: 19, marginBottom: 10 },
-  readMore: { fontFamily: fonts.bodySemibold, fontSize: 12, color: colors.amber },
+  buttonText: {
+    fontFamily: fonts.bodySemibold,
+    fontSize: 12,
+    color: colors.amber,
+  },
+  insightTitle: {
+    fontFamily: fonts.bodySemibold,
+    fontSize: 15,
+    color: colors.text,
+    marginBottom: 6,
+  },
+  insightBody: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.muted,
+    lineHeight: 19,
+    marginBottom: 10,
+  },
+  readMore: {
+    fontFamily: fonts.bodySemibold,
+    fontSize: 12,
+    color: colors.amber,
+  },
 });

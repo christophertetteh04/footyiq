@@ -1,10 +1,17 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { colors, spacing } from "../theme/colors";
+import { colors, radius, spacing } from "../theme/colors";
 import { fonts } from "../theme/typography";
-import { TopBar, Card } from "../components/Layout";
+import { Screen, TopBar, Card } from "../components/Layout";
 import { Chip } from "../components/Chip";
 import { RootNav, MatchInsightRoute } from "../navigation/types";
 import { api, ApiError } from "../api/client";
@@ -26,7 +33,10 @@ export function MatchInsightScreen() {
     setLoading(true);
     setError(null);
     try {
-      const m = await api.get<ApiMatch>(`/matches/${route.params.matchId}`, token);
+      const m = await api.get<ApiMatch>(
+        `/matches/${route.params.matchId}`,
+        token,
+      );
       setMatch(m);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Couldn't load this match.");
@@ -48,10 +58,18 @@ export function MatchInsightScreen() {
       // not a canned response. It can genuinely fail (missing OPENAI_API_KEY,
       // the match not being FINISHED, thin data), and those errors surface
       // here rather than being swallowed.
-      await api.post(`/matches/${route.params.matchId}/generate-insight`, undefined, token);
+      await api.post(
+        `/matches/${route.params.matchId}/generate-insight`,
+        undefined,
+        token,
+      );
       await load();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't generate an insight for this match.");
+      setError(
+        e instanceof ApiError
+          ? e.message
+          : "Couldn't generate an insight for this match.",
+      );
     } finally {
       setGenerating(false);
     }
@@ -59,28 +77,34 @@ export function MatchInsightScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1 }}>
+      <Screen>
         <TopBar title="Match Insight" onBack={onBack} />
-        <ActivityIndicator color={colors.amber} style={{ marginTop: spacing.xxl }} />
-      </View>
+        <ActivityIndicator
+          color={colors.amber}
+          style={{ marginTop: spacing.xxl }}
+        />
+      </Screen>
     );
   }
 
   if (!match) {
     return (
-      <View style={{ flex: 1 }}>
+      <Screen>
         <TopBar title="Match Insight" onBack={onBack} />
         <View style={{ padding: spacing.lg }}>
           <Text style={styles.muted}>{error ?? "Match not found."}</Text>
         </View>
-      </View>
+      </Screen>
     );
   }
 
-  const score = match.homeScore != null && match.awayScore != null ? `${match.homeScore}-${match.awayScore}` : "-";
+  const score =
+    match.homeScore != null && match.awayScore != null
+      ? `${match.homeScore}-${match.awayScore}`
+      : "-";
 
   return (
-    <View style={{ flex: 1 }}>
+    <Screen>
       <TopBar
         title="Match Insight"
         onBack={onBack}
@@ -94,12 +118,16 @@ export function MatchInsightScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
         <View style={styles.scoreBlock}>
           <Text style={styles.teams}>
-            {match.homeTeam.name} <Text style={{ color: colors.muted }}>vs</Text> {match.awayTeam.name}
+            {match.homeTeam.name}{" "}
+            <Text style={{ color: colors.muted }}>vs</Text>{" "}
+            {match.awayTeam.name}
           </Text>
           <Text style={styles.score}>{score}</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
             <Chip>{match.isCompetitive ? "Competitive" : "Friendly"}</Chip>
-            {match.insight ? <Chip tone="amber">{`${match.insight.confidence} confidence`}</Chip> : null}
+            {match.insight ? (
+              <Chip tone="amber">{`${match.insight.confidence} confidence`}</Chip>
+            ) : null}
           </View>
         </View>
 
@@ -118,11 +146,17 @@ export function MatchInsightScreen() {
                   : "FootyIQ only explains finished matches — check back after full-time."}
               </Text>
               {match.status === "FINISHED" && (
-                <TouchableOpacity style={styles.generateButton} onPress={handleGenerate} disabled={generating}>
+                <TouchableOpacity
+                  style={styles.generateButton}
+                  onPress={handleGenerate}
+                  disabled={generating}
+                >
                   {generating ? (
                     <ActivityIndicator color={colors.amber} />
                   ) : (
-                    <Text style={styles.generateButtonText}>Generate Insight</Text>
+                    <Text style={styles.generateButtonText}>
+                      Generate Insight
+                    </Text>
                   )}
                 </TouchableOpacity>
               )}
@@ -130,7 +164,9 @@ export function MatchInsightScreen() {
           ) : (
             <>
               <Card label="Simple Summary">
-                <Text style={styles.summary}>{match.insight.simpleSummary}</Text>
+                <Text style={styles.summary}>
+                  {match.insight.simpleSummary}
+                </Text>
               </Card>
 
               {match.insight.whyItHappened.length > 0 && (
@@ -152,14 +188,17 @@ export function MatchInsightScreen() {
 
               {match.insight.bestPlayerReason && (
                 <Card label="Best Player">
-                  <Text style={styles.muted}>{match.insight.bestPlayerReason}</Text>
+                  <Text style={styles.muted}>
+                    {match.insight.bestPlayerReason}
+                  </Text>
                 </Card>
               )}
 
               {!match.isCompetitive && (
                 <View style={styles.caveat}>
                   <Text style={styles.caveatText}>
-                    Friendly match — treat this as a lighter-stakes explanation, not full-strength tactical form.
+                    Friendly match — treat this as a lighter-stakes explanation,
+                    not full-strength tactical form.
                   </Text>
                 </View>
               )}
@@ -167,32 +206,77 @@ export function MatchInsightScreen() {
           )}
         </View>
       </ScrollView>
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   scoreBlock: { alignItems: "center", paddingTop: 28, paddingBottom: 20 },
-  teams: { fontFamily: fonts.body, fontSize: 13, color: colors.text, marginBottom: 6 },
+  teams: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.text,
+    marginBottom: 6,
+  },
   score: { fontFamily: fonts.scoreboard, fontSize: 48, color: colors.amber },
   body: { paddingHorizontal: spacing.lg, paddingTop: 8 },
-  summary: { fontFamily: fonts.body, fontSize: 14, color: colors.text, lineHeight: 21 },
-  muted: { fontFamily: fonts.body, fontSize: 13.5, color: colors.muted, lineHeight: 20 },
+  summary: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.text,
+    lineHeight: 21,
+  },
+  muted: {
+    fontFamily: fonts.body,
+    fontSize: 13.5,
+    color: colors.muted,
+    lineHeight: 20,
+  },
   bulletRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
   bulletMark: { color: colors.amber, fontFamily: fonts.body },
-  bulletText: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, color: colors.muted, lineHeight: 20 },
-  caveat: { backgroundColor: colors.chipBg, borderRadius: 12, padding: 14, marginBottom: 12 },
-  caveatText: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, lineHeight: 18 },
-  errorBox: { backgroundColor: "rgba(201,112,102,0.12)", borderRadius: 12, padding: 12, marginBottom: 12 },
-  errorText: { fontFamily: fonts.body, fontSize: 12.5, color: colors.danger, lineHeight: 18 },
+  bulletText: {
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: 13.5,
+    color: colors.muted,
+    lineHeight: 20,
+  },
+  caveat: {
+    backgroundColor: colors.chipBg,
+    borderRadius: radius.card,
+    padding: 14,
+    marginBottom: 12,
+  },
+  caveatText: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    color: colors.muted,
+    lineHeight: 18,
+  },
+  errorBox: {
+    backgroundColor: "rgba(201,112,102,0.12)",
+    borderRadius: radius.card,
+    padding: 12,
+    marginBottom: 12,
+  },
+  errorText: {
+    fontFamily: fonts.body,
+    fontSize: 12.5,
+    color: colors.danger,
+    lineHeight: 18,
+  },
   generateButton: {
     backgroundColor: colors.amberSoft,
     borderWidth: 1,
     borderColor: colors.amberBorder,
-    borderRadius: 10,
+    borderRadius: radius.control,
     paddingVertical: 12,
     alignItems: "center",
     marginTop: spacing.md,
   },
-  generateButtonText: { fontFamily: fonts.bodySemibold, fontSize: 13, color: colors.amber },
+  generateButtonText: {
+    fontFamily: fonts.bodySemibold,
+    fontSize: 13,
+    color: colors.amber,
+  },
 });

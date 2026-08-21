@@ -10,12 +10,13 @@ scaffolds anymore.
 1. Get `footyiq-api` running first (see its own README) — Postgres up,
    `.env` filled in, `npx prisma migrate dev`, `npx prisma db seed`,
    `npm run start:dev`.
-2. In `app.json`, set `expo.extra.apiBaseUrl` to wherever that server is
-   reachable from your phone/simulator:
+2. In dev, the app will infer the API host from Expo when
+   `expo.extra.apiBaseUrl` is left as `localhost`:
    - iOS Simulator: `http://localhost:3000` works as-is
-   - Physical device via Expo Go: use your computer's LAN IP, e.g.
-     `http://192.168.1.20:3000` — `localhost` on the phone means the
-     phone itself, not your laptop
+   - Physical device via Expo Go: the app uses the same LAN host Expo is
+     serving from, e.g. `http://192.168.1.20:3000`
+   - Production/EAS builds still need `expo.extra.apiBaseUrl` set to a real
+     deployed API URL
 3. `npm install`
 4. `npx expo start`
 
